@@ -1,0 +1,59 @@
+import { test, expect, type APIResponse } from '@playwright/test';
+
+const apiBaseUrl = 'https://jsonplaceholder.typicode.com';
+
+type Comment = {
+  postId: number;
+  id: number;
+  name: string;
+  email: string;
+  body: string;
+};
+
+function isComment(value: unknown): value is Comment {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const comment = value as Record<string, unknown>;
+
+  return (
+    typeof comment.postId === 'number' &&
+    Number.isInteger(comment.postId) &&
+    comment.postId > 0 &&
+    typeof comment.id === 'number' &&
+    Number.isInteger(comment.id) &&
+    comment.id > 0 &&
+    typeof comment.name === 'string' &&
+    comment.name.trim().length > 0 &&
+    typeof comment.email === 'string' &&
+    comment.email.trim().length > 0 &&
+    typeof comment.body === 'string' &&
+    comment.body.trim().length > 0
+  );
+}
+
+function isCommentList(value: unknown): value is Comment[] {
+  return Array.isArray(value) && value.every(isComment);
+}
+
+function expectJsonResponse(response: APIResponse, status: number) {
+  expect(response.status()).toBe(status);
+  expect(response.headers()['content-type']).toContain('application/json');
+}
+
+test.describe('JSONPlaceholder Comments API', () => {
+  test('GET /posts/1/comments returns valid comments for the post', async ({ request }) => {
+    const response = await request.get(`${apiBaseUrl}/posts/1/comments`);
+    expectJsonResponse(response, 200);
+
+    const comments: unknown = await response.json();
+    expect(isCommentList(comments)).toBe(true);
+    if (!isCommentList(comments)) {
+      throw new Error('GET /posts/1/comments returned an invalid comments payload.');
+    }
+
+    expect(comments.length).toBeGreaterThan(0);
+    expect(comments.every((comment) => comment.postId === 1)).toBe(true);
+  });
+});
