@@ -74,6 +74,16 @@ test.describe('TodoMVC - core user journeys', () => {
     await todo.expectTodoCount(1);
   });
 
+  test('user can remove a task by saving an empty edit', async ({ page }) => {
+    const todo = new TodoPage(page);
+    await todo.open();
+    await todo.addTodo('Task to remove');
+    await todo.editTodo('Task to remove', '');
+
+    await todo.expectTodoHidden('Task to remove');
+    await todo.expectTodoCount(0);
+  });
+
   test('user can clear completed tasks without removing active tasks', async ({ page }) => {
     const todo = new TodoPage(page);
     await todo.open();
