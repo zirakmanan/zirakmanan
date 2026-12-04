@@ -5,6 +5,8 @@ on:
   schedule:
     - cron: '0 12 * * *'
   push:
+    branches:
+      - main
     paths:
       - 'qa/playwright-automation/**'
       - '.github/workflows/playwright.yml'
