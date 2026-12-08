@@ -27,7 +27,7 @@ function isComment(value: unknown): value is Comment {
     typeof comment.name === 'string' &&
     comment.name.trim().length > 0 &&
     typeof comment.email === 'string' &&
-    comment.email.trim().length > 0 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(comment.email) &&
     typeof comment.body === 'string' &&
     comment.body.trim().length > 0
   );
