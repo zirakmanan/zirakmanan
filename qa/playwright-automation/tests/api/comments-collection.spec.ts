@@ -43,6 +43,37 @@ function expectJsonResponse(response: APIResponse, status: number) {
 }
 
 test.describe('JSONPlaceholder Comments API', () => {
+  test('runtime validators reject malformed comment payloads', () => {
+    const validComment = {
+      postId: 1,
+      id: 1,
+      name: 'Test comment',
+      email: 'test@example.com',
+      body: 'A valid comment body',
+    };
+
+    const malformedComments: unknown[] = [
+      null,
+      'not a comment',
+      [],
+      { ...validComment, postId: 0 },
+      { ...validComment, postId: 1.5 },
+      { ...validComment, id: -1 },
+      { ...validComment, id: 2.5 },
+      { ...validComment, name: '   ' },
+      { ...validComment, email: '' },
+      { ...validComment, body: null },
+    ];
+
+    for (const comment of malformedComments) {
+      expect(isComment(comment)).toBe(false);
+    }
+
+    expect(isCommentList([validComment])).toBe(true);
+    expect(isCommentList([validComment, null])).toBe(false);
+    expect(isCommentList({ 0: validComment })).toBe(false);
+  });
+
   test('GET /comments returns a valid comments collection', async ({ request }) => {
     const response = await request.get(`${apiBaseUrl}/comments`);
     expectJsonResponse(response, 200);
