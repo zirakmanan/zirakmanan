@@ -34,7 +34,10 @@ function isComment(value: unknown): value is Comment {
 }
 
 function isCommentList(value: unknown): value is Comment[] {
-  return Array.isArray(value) && value.every(isComment);
+  return (
+    Array.isArray(value) &&
+    value.every((comment, index) => Object.hasOwn(value, index) && isComment(comment))
+  );
 }
 
 function expectJsonResponse(response: APIResponse, status: number) {
@@ -55,5 +58,10 @@ test.describe('JSONPlaceholder Comments API', () => {
 
     expect(comments.length).toBeGreaterThan(0);
     expect(new Set(comments.map((comment) => comment.id)).size).toBe(comments.length);
+  });
+
+  test('comments collection validator rejects sparse arrays', () => {
+    const sparseComments = new Array(1) as unknown;
+    expect(isCommentList(sparseComments)).toBe(false);
   });
 });
